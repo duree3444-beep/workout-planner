@@ -1,0 +1,152 @@
+// 운동 루틴 초안 데이터 (type: circuit | interval | strength | crossfit, area: upper | lower | full)
+const routines = [
+  {
+    id: 1, title: '상체 서킷 30분', type: 'circuit', area: 'upper',
+    level: 3, minutes: 30, isDone: true,
+    plan: '3라운드 · 운동 40초 / 휴식 20초 · 라운드 사이 휴식 1분',
+    desc: '가슴·등·어깨를 쉬지 않고 돌아가며 자극하는 상체 서킷입니다.',
+    exercises: [
+      { name: '푸시업', amount: '40초' },
+      { name: '덤벨 로우', amount: '40초' },
+      { name: '덤벨 숄더 프레스', amount: '40초' },
+      { name: '트라이셉스 딥스', amount: '40초' },
+      { name: '플랭크 숄더 탭', amount: '40초' },
+    ],
+  },
+  {
+    id: 2, title: '하체 서킷 30분', type: 'circuit', area: 'lower',
+    level: 3, minutes: 30, isDone: false,
+    plan: '3라운드 · 운동 40초 / 휴식 20초 · 라운드 사이 휴식 1분',
+    desc: '스쿼트와 런지 계열로 허벅지와 엉덩이를 이어서 쓰는 하체 서킷입니다.',
+    exercises: [
+      { name: '에어 스쿼트', amount: '40초' },
+      { name: '리버스 런지', amount: '40초' },
+      { name: '글루트 브릿지', amount: '40초' },
+      { name: '사이드 런지', amount: '40초' },
+      { name: '월 싯', amount: '40초' },
+    ],
+  },
+  {
+    id: 3, title: '전신 서킷 25분', type: 'circuit', area: 'full',
+    level: 2, minutes: 25, isDone: true,
+    plan: '3라운드 · 운동 45초 / 휴식 15초 · 라운드 사이 휴식 1분',
+    desc: '상체·하체·코어를 번갈아 쓰는 입문용 전신 서킷입니다.',
+    exercises: [
+      { name: '스쿼트', amount: '45초' },
+      { name: '푸시업', amount: '45초' },
+      { name: '덤벨 로우', amount: '45초' },
+      { name: '마운틴 클라이머', amount: '45초' },
+      { name: '크런치', amount: '45초' },
+    ],
+  },
+  {
+    id: 4, title: '상체 인터벌 20분', type: 'interval', area: 'upper',
+    level: 3, minutes: 20, isDone: false,
+    plan: '8라운드 · 운동 30초 / 휴식 30초',
+    desc: '상체 동작을 번갈아 하며 짧게 쉬는 인터벌입니다.',
+    exercises: [
+      { name: '푸시업', amount: '30초' },
+      { name: '마운틴 클라이머', amount: '30초' },
+      { name: '파이크 푸시업', amount: '30초' },
+      { name: '플랭크 잭', amount: '30초' },
+    ],
+  },
+  {
+    id: 5, title: '하체 인터벌 20분', type: 'interval', area: 'lower',
+    level: 4, minutes: 20, isDone: false,
+    plan: '10라운드 · 운동 40초 / 휴식 20초',
+    desc: '점프 동작 위주로 심박수를 끌어올리는 하체 인터벌입니다.',
+    exercises: [
+      { name: '점핑 스쿼트', amount: '40초' },
+      { name: '점핑 런지', amount: '40초' },
+      { name: '스케이터 점프', amount: '40초' },
+      { name: '하이 니', amount: '40초' },
+    ],
+  },
+  {
+    id: 6, title: '전신 타바타 16분', type: 'interval', area: 'full',
+    level: 4, minutes: 16, isDone: true,
+    plan: '동작 4가지 × 8라운드 · 운동 20초 / 휴식 10초',
+    desc: '동작 하나당 4분씩, 4가지 동작을 이어서 하는 타바타 방식입니다.',
+    exercises: [
+      { name: '버피', amount: '20초 × 8라운드' },
+      { name: '점핑 스쿼트', amount: '20초 × 8라운드' },
+      { name: '마운틴 클라이머', amount: '20초 × 8라운드' },
+      { name: '점핑 잭', amount: '20초 × 8라운드' },
+    ],
+  },
+  {
+    id: 7, title: '상체 근력 50분', type: 'strength', area: 'upper',
+    level: 4, minutes: 50, isDone: true,
+    plan: '동작마다 3~4세트 · 세트 사이 휴식 90초',
+    desc: '밀기와 당기기를 균형 있게 넣은 상체 근력 루틴입니다.',
+    exercises: [
+      { name: '벤치프레스', amount: '8회 × 4세트' },
+      { name: '오버헤드 프레스', amount: '8회 × 4세트' },
+      { name: '랫풀다운', amount: '10회 × 4세트' },
+      { name: '덤벨 컬', amount: '12회 × 3세트' },
+      { name: '트라이셉스 푸시다운', amount: '12회 × 3세트' },
+    ],
+  },
+  {
+    id: 8, title: '하체 근력 50분', type: 'strength', area: 'lower',
+    level: 5, minutes: 50, isDone: false,
+    plan: '동작마다 3~5세트 · 세트 사이 휴식 2분',
+    desc: '스쿼트와 데드리프트가 중심인 하체 근력 루틴입니다.',
+    exercises: [
+      { name: '백 스쿼트', amount: '5회 × 5세트' },
+      { name: '루마니안 데드리프트', amount: '8회 × 4세트' },
+      { name: '불가리안 스플릿 스쿼트', amount: '10회 × 3세트 (한쪽)' },
+      { name: '레그 컬', amount: '12회 × 3세트' },
+      { name: '카프 레이즈', amount: '15회 × 3세트' },
+    ],
+  },
+  {
+    id: 9, title: '전신 근력 45분', type: 'strength', area: 'full',
+    level: 3, minutes: 45, isDone: false,
+    plan: '동작마다 3~4세트 · 세트 사이 휴식 90초',
+    desc: '큰 근육 위주로 구성한 전신 근력 루틴입니다.',
+    exercises: [
+      { name: '고블릿 스쿼트', amount: '10회 × 4세트' },
+      { name: '덤벨 벤치프레스', amount: '10회 × 4세트' },
+      { name: '원암 덤벨 로우', amount: '10회 × 3세트 (한쪽)' },
+      { name: '루마니안 데드리프트', amount: '10회 × 3세트' },
+      { name: '플랭크', amount: '45초 × 3세트' },
+    ],
+  },
+  {
+    id: 10, title: '크로스핏 AMRAP 20분', type: 'crossfit', area: 'full',
+    level: 4, minutes: 20, isDone: false,
+    plan: 'AMRAP 20분 · 제한 시간 안에 최대한 많은 라운드',
+    desc: '정해진 동작 묶음을 20분 동안 반복하고, 완료한 라운드 수를 기록합니다.',
+    exercises: [
+      { name: '풀업 (밴드 가능)', amount: '5회' },
+      { name: '푸시업', amount: '10회' },
+      { name: '에어 스쿼트', amount: '15회' },
+    ],
+  },
+  {
+    id: 11, title: '크로스핏 EMOM 하체 24분', type: 'crossfit', area: 'lower',
+    level: 4, minutes: 24, isDone: true,
+    plan: 'EMOM 24분 · 매분 시작에 한 동작을 하고 남는 시간은 휴식',
+    desc: '4분 주기로 동작을 돌려 하체 지구력과 파워를 함께 씁니다.',
+    exercises: [
+      { name: '1분차: 박스 점프', amount: '10회' },
+      { name: '2분차: 케틀벨 스윙', amount: '15회' },
+      { name: '3분차: 월 볼', amount: '12회' },
+      { name: '4분차: 휴식', amount: '1분' },
+    ],
+  },
+  {
+    id: 12, title: '크로스핏 상체 For Time', type: 'crossfit', area: 'upper',
+    level: 5, minutes: 15, isDone: false,
+    plan: 'For Time · 21-15-9 · 제한 시간 15분',
+    desc: '두 동작을 21개, 15개, 9개 순서로 최대한 빨리 끝내고 시간을 기록합니다.',
+    exercises: [
+      { name: '푸시 프레스', amount: '21 → 15 → 9회' },
+      { name: '풀업 (밴드 가능)', amount: '21 → 15 → 9회' },
+    ],
+  },
+];
+
+export default routines;
