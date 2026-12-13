@@ -54,6 +54,13 @@ export default function WorkoutBoard({ routines: initialRoutines }) {
     setRoutines(routines.map((r) => ({ ...r, isDone: false })));
   }
 
+  // 서버 DB가 없으므로 "처음 상태"는 Props로 받은 기본 데이터다
+  function restoreDefaults() {
+    if (window.confirm('추가·삭제·수정한 내용이 모두 사라지고 기본 루틴 12개로 돌아갑니다. 계속할까요?')) {
+      setRoutines(initialRoutines);
+    }
+  }
+
   // 파생 데이터: state로 만들지 않고 렌더링할 때마다 계산한다
   const doneRoutines = routines.filter((r) => r.isDone);
   const doneMinutes = doneRoutines.reduce((sum, r) => sum + r.minutes, 0);
@@ -108,6 +115,7 @@ export default function WorkoutBoard({ routines: initialRoutines }) {
           </button>
         ))}
         <button className="tab reset" onClick={resetToday}>↺ 오늘 완료 초기화</button>
+        <button className="tab" onClick={restoreDefaults}>기본 루틴으로 되돌리기</button>
       </div>
 
       <p>검색 결과 {filtered.length}개</p>
