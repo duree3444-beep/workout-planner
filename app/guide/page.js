@@ -18,8 +18,8 @@ const techSlides = [
     eyebrow: '사용한 기술 ①',
     title: '화면을 만드는 기본기',
     cards: [
-      ['컴포넌트 + Props', 'RoutineCard 하나로 루틴 행 12개', '한 번 만들어 재사용하고, 기본값(level = 1)으로 값이 빠져도 안전합니다.'],
-      ['조건부 렌더링', '완료 버튼 문구, “내가 추가” 배지', '상태에 따라 화면이 달라지기 때문입니다.'],
+      ['컴포넌트 + Props', 'RoutineCard 하나로 행 12개, LevelBar는 목록·상세 공용', '한 번 만들어 재사용하고, 기본값(level = 1)으로 값이 빠져도 안전합니다.'],
+      ['조건부 렌더링', '완료 버튼, “내가 추가” 배지, 빈 결과 화면, LevelBar(onChange 유무)', '상태와 Props에 따라 화면이 달라지기 때문입니다.'],
       ['map + key', '루틴 행 · 방식 메뉴 · 운동 구성 목록', '데이터만 늘리면 화면이 자동으로 늘어납니다. key는 고유한 id를 씁니다.'],
     ],
   },
@@ -28,8 +28,8 @@ const techSlides = [
     title: '입력에 반응하기',
     cards: [
       ['Controlled Input', '검색창, 루틴 추가 폼', '입력하는 즉시 목록이 걸러집니다.'],
-      ['독립된 state 여러 개', 'keyword · type · area', '서로 영향을 주지 않아, 조건을 겹쳐서 고를 수 있습니다.'],
-      ['파생 데이터', '걸러진 목록, 운동 시간, 달성률', '계산할 수 있는 값은 저장하지 않아 숫자가 어긋나지 않습니다.'],
+      ['독립된 state 여러 개', 'keyword · type · area · sort', '서로 영향을 주지 않아, 조건을 겹쳐서 고를 수 있습니다.'],
+      ['파생 데이터', '걸러진·정렬된 목록, 방식별 개수, 달성률', '계산할 수 있는 값은 저장하지 않아 숫자가 어긋나지 않습니다.'],
     ],
   },
   {
@@ -38,7 +38,7 @@ const techSlides = [
     cards: [
       ['State 끌어올리기', 'WorkoutBoard가 루틴 목록 보유', '행의 체크가 통계에 반영되려면 공통 부모가 가져야 합니다.'],
       ['불변성', '체크 · 강도 · 추가 · 삭제', '새 배열로 교체해야 React가 변경을 알아챕니다.'],
-      ['useEffect + localStorage', '목록이 바뀔 때마다 저장', 'DB 없이도 새로고침 후 상태가 유지됩니다.'],
+      ['useEffect + localStorage', '루틴 목록, 테마 선택 저장', 'DB 없이도 새로고침 후 상태가 유지됩니다.'],
       ['ssr: false', 'WorkoutBoardNoSSR', '서버에는 localStorage가 없어서 이 조각만 브라우저에서 그립니다.'],
       ['JSON', 'API 응답, localStorage 저장', '문자열만 다루는 곳에 데이터를 실어 보내는 형식입니다.'],
     ],
@@ -53,6 +53,15 @@ const techSlides = [
       ['Link', '상단 메뉴, 루틴 제목', '페이지 새로고침 없이 이동합니다.'],
       ['Route Handler', '/api/routines', '조건(?type=, ?area=)을 받아 JSON으로 답합니다.'],
       ['공통 layout', 'Header, 탭 제목 템플릿', '한 번 만들면 모든 페이지에 적용됩니다.'],
+    ],
+  },
+  {
+    eyebrow: '사용한 기술 ⑤',
+    title: '화면 상태 처리',
+    cards: [
+      ['다크 / 라이트 전환', 'ThemeToggle · CSS 변수 · localStorage', '색을 변수로 모아 두고 data-theme 값만 바꿉니다. 선택은 저장되어 새로고침해도 유지됩니다.'],
+      ['loading.js · error.js', '로딩 화면 · 오류 화면', '데이터를 기다리거나 오류가 나도 빈 화면 대신 안내를 보여 줍니다.'],
+      ['빈 결과 화면', '조건에 맞는 루틴이 없을 때', '안내 문구와 “필터 초기화” 버튼으로 바로 되돌아갈 수 있습니다.'],
     ],
   },
 ];
@@ -144,6 +153,7 @@ export default function GuidePage() {
 ├─ app/            화면(페이지)
 │  ├─ layout.js    공통 틀
 │  ├─ page.js      메인
+│  ├─ loading.js · error.js  로딩·오류
 │  ├─ guide/       발표 화면
 │  ├─ routines/[id]/  상세
 │  └─ api/routines/   API
@@ -177,11 +187,16 @@ export default function GuidePage() {
               <div className="indent">
                 <div className="node client">WorkoutBoardNoSSR <small>브라우저에서만 그리도록 연결</small></div>
                 <div className="indent">
-                  <div className="node client">WorkoutBoard <small>루틴 · 검색어 · 방식 · 부위 state</small></div>
+                  <div className="node client">WorkoutBoard <small>루틴 · 검색어 · 방식 · 부위 · 정렬 state</small></div>
                   <div className="indent row">
                     <div className="node">Stats</div>
+                    <div className="node">FilterPanel</div>
                     <div className="node client">RoutineForm</div>
+                    <div className="node">RoutineList</div>
+                  </div>
+                  <div className="indent row">
                     <div className="node">RoutineCard × N</div>
+                    <div className="node">LevelBar <small>상세 페이지에서도 재사용</small></div>
                   </div>
                 </div>
               </div>
@@ -203,8 +218,9 @@ export default function GuidePage() {
             </div>
             <div className="fc-row">
               <div className="tile slim"><b>Stats</b><p>값을 받아 통계를 보여 줍니다.</p></div>
+              <div className="tile slim"><b>FilterPanel</b><p>onTypeChange · onAreaChange로 분류 변경을 요청합니다.</p></div>
               <div className="tile slim"><b>RoutineForm</b><p>onAddRoutine으로 추가를 요청합니다.</p></div>
-              <div className="tile slim"><b>RoutineCard</b><p>onToggleDone 등으로 변경을 요청합니다.</p></div>
+              <div className="tile slim"><b>RoutineList</b><p>안의 RoutineCard가 onToggleDone 등으로 변경을 요청합니다.</p></div>
             </div>
           </div>
           <p className="caption">그래서 목록에서 체크하면 통계도 함께 바뀝니다.</p>
