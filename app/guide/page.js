@@ -18,9 +18,9 @@ const techSlides = [
     eyebrow: '사용한 기술 ①',
     title: '화면을 만드는 기본기',
     cards: [
-      ['컴포넌트 + Props', 'RoutineCard 하나로 카드 12개', '한 번 만들어 재사용하고, 기본값(level = 1)으로 값이 빠져도 안전합니다.'],
+      ['컴포넌트 + Props', 'RoutineCard 하나로 루틴 행 12개', '한 번 만들어 재사용하고, 기본값(level = 1)으로 값이 빠져도 안전합니다.'],
       ['조건부 렌더링', '완료 버튼 문구, “내가 추가” 배지', '상태에 따라 화면이 달라지기 때문입니다.'],
-      ['map + key', '카드 · 탭 · 운동 구성 목록', '데이터만 늘리면 화면이 자동으로 늘어납니다. key는 고유한 id를 씁니다.'],
+      ['map + key', '루틴 행 · 방식 메뉴 · 운동 구성 목록', '데이터만 늘리면 화면이 자동으로 늘어납니다. key는 고유한 id를 씁니다.'],
     ],
   },
   {
@@ -36,7 +36,7 @@ const techSlides = [
     eyebrow: '사용한 기술 ③',
     title: '데이터 공유와 저장',
     cards: [
-      ['State 끌어올리기', 'WorkoutBoard가 루틴 목록 보유', '카드의 체크가 통계에 반영되려면 공통 부모가 가져야 합니다.'],
+      ['State 끌어올리기', 'WorkoutBoard가 루틴 목록 보유', '행의 체크가 통계에 반영되려면 공통 부모가 가져야 합니다.'],
       ['불변성', '체크 · 강도 · 추가 · 삭제', '새 배열로 교체해야 React가 변경을 알아챕니다.'],
       ['useEffect + localStorage', '목록이 바뀔 때마다 저장', 'DB 없이도 새로고침 후 상태가 유지됩니다.'],
       ['ssr: false', 'WorkoutBoardNoSSR', '서버에는 localStorage가 없어서 이 조각만 브라우저에서 그립니다.'],
@@ -50,7 +50,7 @@ const techSlides = [
       ['서버 / 클라이언트 컴포넌트', '메인·상세는 서버, 보드·폼은 클라이언트', '움직여야 하는 곳만 브라우저 코드로 보냅니다.'],
       ['동적 경로 [id]', '/routines/1 ~ 12', '파일 하나로 상세 12개를 만들고, 없는 번호는 notFound()로 안내합니다.'],
       ['generateStaticParams · generateMetadata', '루틴 상세 페이지', '미리 만들어 빠르고, 루틴마다 탭 제목이 달라집니다.'],
-      ['Link', '상단 메뉴, 카드 제목', '페이지 새로고침 없이 이동합니다.'],
+      ['Link', '상단 메뉴, 루틴 제목', '페이지 새로고침 없이 이동합니다.'],
       ['Route Handler', '/api/routines', '조건(?type=, ?area=)을 받아 JSON으로 답합니다.'],
       ['공통 layout', 'Header, 탭 제목 템플릿', '한 번 만들면 모든 페이지에 적용됩니다.'],
     ],
@@ -59,7 +59,7 @@ const techSlides = [
 
 const flow = [
   ['클릭', '“오늘 완료” 버튼을 누릅니다.'],
-  ['요청', '카드가 받은 함수 onToggleDone(id)를 호출합니다.'],
+  ['요청', '루틴 행이 받은 함수 onToggleDone(id)를 호출합니다.'],
   ['교체', 'WorkoutBoard가 새 배열로 state를 바꿉니다.'],
   ['계산', '완료 개수·시간·달성률을 다시 계산합니다.'],
   ['저장', 'useEffect가 localStorage에 저장합니다.'],
@@ -83,7 +83,7 @@ export default function GuidePage() {
           <p className="eyebrow">프로젝트 소개</p>
           <h2>무엇을 만들었나</h2>
           <div className="grid3">
-            <div className="tile"><span className="icon">🔍</span><b>찾기</b><p>검색, 운동 방식 탭, 부위 필터를 겹쳐서 원하는 루틴을 찾습니다.</p></div>
+            <div className="tile"><span className="icon">🔍</span><b>찾기</b><p>검색, 운동 방식 메뉴, 부위 선택을 겹쳐서 원하는 루틴을 찾습니다.</p></div>
             <div className="tile"><span className="icon">✅</span><b>체크하기</b><p>오늘 끝낸 루틴을 체크하고 강도를 바꾸고, 새 루틴을 추가·삭제합니다.</p></div>
             <div className="tile"><span className="icon">📊</span><b>기록 보기</b><p>운동한 시간과 달성률을 통계와 진행 막대로 바로 확인합니다.</p></div>
           </div>
@@ -125,12 +125,12 @@ export default function GuidePage() {
           <p className="eyebrow">사이트 구성</p>
           <h2>주소는 4개입니다</h2>
           <div className="grid4">
-            <a className="tile link" href="/"><code>/</code><b>루틴 목록</b><p>검색 · 탭 · 체크 · 추가 · 삭제</p></a>
+            <a className="tile link" href="/"><code>/</code><b>루틴 목록</b><p>검색 · 분류 · 정렬 · 체크 · 추가 · 삭제</p></a>
             <a className="tile link" href="/routines/1"><code>/routines/[id]</code><b>루틴 상세</b><p>운동 구성과 방식 설명. 루틴마다 주소가 하나씩</p></a>
             <a className="tile link" href="/api/routines?type=crossfit"><code>/api/routines</code><b>JSON API</b><p>?type= ?area= 로 골라서 응답</p></a>
             <Link className="tile link" href="/guide"><code>/guide</code><b>전체 설명</b><p>지금 보고 있는 발표 화면</p></Link>
           </div>
-          <p className="caption">카드를 누르면 실제 화면으로 이동합니다.</p>
+          <p className="caption">타일을 누르면 실제 화면으로 이동합니다.</p>
         </div>
       </section>
 
@@ -207,7 +207,7 @@ export default function GuidePage() {
               <div className="tile slim"><b>RoutineCard</b><p>onToggleDone 등으로 변경을 요청합니다.</p></div>
             </div>
           </div>
-          <p className="caption">그래서 카드에서 체크하면 위쪽 통계도 함께 바뀝니다.</p>
+          <p className="caption">그래서 목록에서 체크하면 통계도 함께 바뀝니다.</p>
         </div>
       </section>
 

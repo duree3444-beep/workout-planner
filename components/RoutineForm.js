@@ -26,16 +26,17 @@ export default function RoutineForm({ onAddRoutine }) {
     <form className="routine-form" onSubmit={handleSubmit}>
       <input
         type="text"
+        className="f-title"
         placeholder="새 루틴 이름"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
-      <select value={type} onChange={(e) => setType(e.target.value)}>
+      <select value={type} onChange={(e) => setType(e.target.value)} aria-label="운동 방식">
         {Object.entries(typeInfo).map(([key, info]) => (
           <option key={key} value={key}>{info.label}</option>
         ))}
       </select>
-      <select value={area} onChange={(e) => setArea(e.target.value)}>
+      <select value={area} onChange={(e) => setArea(e.target.value)} aria-label="운동 부위">
         {Object.entries(areaLabels).map(([key, label]) => (
           <option key={key} value={key}>{label}</option>
         ))}
@@ -48,7 +49,7 @@ export default function RoutineForm({ onAddRoutine }) {
         onChange={(e) => setMinutes(e.target.value)}
         aria-label="운동 시간(분)"
       />
-      <button type="submit" disabled={!title.trim()}>추가</button>
+      <button type="submit" className="f-submit" disabled={!title.trim()}>+ 추가</button>
     </form>
   );
 }

@@ -1,8 +1,10 @@
 import Link from 'next/link';
+import LevelBar from '@/components/LevelBar';
 import { typeInfo, areaLabels } from '@/lib/labels';
 
 export default function RoutineCard({
   id,
+  no,                 // 목록에서 보이는 순서 번호
   title,
   type,
   area,
@@ -15,43 +17,38 @@ export default function RoutineCard({
   onRemove,
 }) {
   return (
-    <div className={isDone ? 'card done' : 'card'}>
-      <div className="badges">
-        <span className="badge type">{typeInfo[type].emoji} {typeInfo[type].label}</span>
-        <span className="badge">{areaLabels[area]}</span>
-        {isCustom && <span className="badge custom">내가 추가</span>}
+    <li className={isDone ? 'row done' : 'row'}>
+      <span className="no">{String(no).padStart(2, '0')}</span>
+
+      <div className="row-main">
+        <div className="badges">
+          <span className="badge type">{typeInfo[type].emoji} {typeInfo[type].label}</span>
+          <span className="badge">{areaLabels[area]}</span>
+          {isCustom && <span className="badge custom">내가 추가</span>}
+        </div>
+        <h3>
+          {/* 직접 추가한 루틴은 서버에 데이터가 없으므로 상세 링크를 걸지 않는다 */}
+          {isCustom ? title : <Link href={`/routines/${id}`}>{title}</Link>}
+        </h3>
       </div>
 
-      <h3>
-        {/* 직접 추가한 루틴은 서버에 데이터가 없으므로 상세 링크를 걸지 않는다 */}
-        {isCustom ? title : <Link href={`/routines/${id}`}>{title}</Link>}
-      </h3>
-
-      <p className="meta">⏱ {minutes}분</p>
-
-      <div className="level" aria-label="운동 강도">
-        <span>강도</span>
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button
-            key={n}
-            className="star-btn"
-            aria-label={`강도 ${n}`}
-            onClick={() => onChangeLevel(id, n)}
-          >
-            {n <= level ? '★' : '☆'}
-          </button>
-        ))}
+      <div className="row-time">
+        <b>{minutes}</b>
+        <span>분</span>
       </div>
 
-      <div className="card-actions">
+      <LevelBar level={level} onChange={(n) => onChangeLevel(id, n)} />
+
+      <div className="row-actions">
         <button
-          className={isDone ? 'btn done' : 'btn'}
+          className={isDone ? 'check on' : 'check'}
+          aria-pressed={isDone}
           onClick={() => onToggleDone(id)}
         >
-          {isDone ? '✅ 오늘 완료' : '⬜ 아직 안 함'}
+          {isDone ? '✓ 완료' : '대기'}
         </button>
-        <button className="btn ghost" onClick={() => onRemove(id)}>삭제</button>
+        <button className="remove" aria-label={`${title} 삭제`} onClick={() => onRemove(id)}>삭제</button>
       </div>
-    </div>
+    </li>
   );
 }

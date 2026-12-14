@@ -1,22 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import RoutineCard from '@/components/RoutineCard';
+import FilterPanel from '@/components/FilterPanel';
+import RoutineList from '@/components/RoutineList';
 import RoutineForm from '@/components/RoutineForm';
 import Stats from '@/components/Stats';
-import { typeInfo, areaLabels } from '@/lib/labels';
 
 const STORAGE_KEY = 'workout-planner';
-
-const typeTabs = [
-  { key: 'all', label: '전체' },
-  ...Object.entries(typeInfo).map(([key, info]) => ({ key, label: `${info.emoji} ${info.label}` })),
-];
-
-const areaTabs = [
-  { key: 'all', label: '전체 부위' },
-  ...Object.entries(areaLabels).map(([key, label]) => ({ key, label })),
-];
 
 export default function WorkoutBoard({ routines: initialRoutines }) {
   // 루틴 목록 state는 통계·카드·폼의 공통 부모인 여기에 둔다 (State 끌어올리기)
@@ -27,6 +17,7 @@ export default function WorkoutBoard({ routines: initialRoutines }) {
   const [keyword, setKeyword] = useState('');
   const [type, setType] = useState('all');
   const [area, setArea] = useState('all');
+  const [sort, setSort] = useState('default');
 
   // routines가 바뀔 때마다 localStorage에 저장
   useEffect(() => {
@@ -54,6 +45,12 @@ export default function WorkoutBoard({ routines: initialRoutines }) {
     setRoutines(routines.map((r) => ({ ...r, isDone: false })));
   }
 
+  function resetFilters() {
+    setKeyword('');
+    setType('all');
+    setArea('all');
+  }
+
   // 서버 DB가 없으므로 "처음 상태"는 Props로 받은 기본 데이터다
   function restoreDefaults() {
     if (window.confirm('추가·삭제·수정한 내용이 모두 사라지고 기본 루틴 12개로 돌아갑니다. 계속할까요?')) {
@@ -73,69 +70,57 @@ export default function WorkoutBoard({ routines: initialRoutines }) {
     .filter((r) => area === 'all' || r.area === area)
     .filter((r) => r.title.includes(keyword.trim()));
 
+  // sort는 원본을 바꾸므로 복사본([...])을 정렬한다
+  const visible = [...filtered].sort((a, b) => {
+    if (sort === 'minutes') return b.minutes - a.minutes;
+    if (sort === 'level') return b.level - a.level;
+    return 0;
+  });
+
+  const isFiltering = keyword.trim() !== '' || type !== 'all' || area !== 'all';
+
   return (
-    <section>
-      <Stats
-        total={routines.length}
-        doneCount={doneRoutines.length}
-        doneMinutes={doneMinutes}
-        percent={percent}
-      />
+    <div className="layout">
+      {/* 왼쪽: 오늘의 기록판 + 분류 선택 + 루틴 추가 */}
+      <aside className="side">
+        <Stats
+          total={routines.length}
+          doneCount={doneRoutines.length}
+          doneMinutes={doneMinutes}
+          percent={percent}
+        />
 
-      <RoutineForm onAddRoutine={addRoutine} />
+        <FilterPanel
+          type={type}
+          area={area}
+          routines={routines}
+          onTypeChange={setType}
+          onAreaChange={setArea}
+        />
 
-      <input
-        className="search"
-        type="text"
-        placeholder="루틴 이름으로 검색"
-        value={keyword}
-        onChange={(e) => setKeyword(e.target.value)}
-      />
+        <h2 className="side-title">새 루틴 추가</h2>
+        <RoutineForm onAddRoutine={addRoutine} />
 
-      <div className="tabs">
-        {typeTabs.map((tab) => (
-          <button
-            key={tab.key}
-            className={type === tab.key ? 'tab active' : 'tab'}
-            onClick={() => setType(tab.key)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="tabs small">
-        {areaTabs.map((tab) => (
-          <button
-            key={tab.key}
-            className={area === tab.key ? 'tab active' : 'tab'}
-            onClick={() => setArea(tab.key)}
-          >
-            {tab.label}
-          </button>
-        ))}
-        <button className="tab reset" onClick={resetToday}>↺ 오늘 완료 초기화</button>
-        <button className="tab" onClick={restoreDefaults}>기본 루틴으로 되돌리기</button>
-      </div>
-
-      <p>검색 결과 {filtered.length}개</p>
-
-      {filtered.length === 0 ? (
-        <p className="empty">조건에 맞는 루틴이 없습니다.</p>
-      ) : (
-        <div className="grid">
-          {filtered.map((routine) => (
-            <RoutineCard
-              key={routine.id}
-              {...routine}
-              isCustom={!initialRoutines.some((r) => r.id === routine.id)}
-              onToggleDone={toggleDone}
-              onChangeLevel={changeLevel}
-              onRemove={removeRoutine}
-            />
-          ))}
+        <div className="side-actions">
+          <button className="text-btn" onClick={resetToday}>↺ 오늘 완료 초기화</button>
+          <button className="text-btn danger" onClick={restoreDefaults}>기본 루틴으로 되돌리기</button>
         </div>
-      )}
-    </section>
+      </aside>
+
+      {/* 오른쪽: 검색·정렬 + 루틴 목록 */}
+      <RoutineList
+        routines={visible}
+        defaultIds={initialRoutines.map((r) => r.id)}
+        keyword={keyword}
+        sort={sort}
+        isFiltering={isFiltering}
+        onKeywordChange={setKeyword}
+        onSortChange={setSort}
+        onResetFilters={resetFilters}
+        onToggleDone={toggleDone}
+        onChangeLevel={changeLevel}
+        onRemove={removeRoutine}
+      />
+    </div>
   );
 }

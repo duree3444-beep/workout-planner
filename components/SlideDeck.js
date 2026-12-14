@@ -1,6 +1,7 @@
 'use client';
 
 import { Children, useState, useEffect, useCallback } from 'react';
+import ThemeToggle from '@/components/ThemeToggle';
 import Link from 'next/link';
 
 // 발표용 슬라이드 덱: 한 번에 한 장만 보여주고, 방향키·버튼·스와이프로 넘긴다
@@ -81,7 +82,10 @@ export default function SlideDeck({ children }) {
       <div className="deck-top">
         <Link href="/">← 사이트로</Link>
         <span>운동 루틴 플래너</span>
-        <button onClick={toggleFullscreen} title="전체 화면 (F)">⛶ 전체 화면</button>
+        <div className="deck-tools">
+          <ThemeToggle />
+          <button onClick={toggleFullscreen} title="전체 화면 (F)">⛶ 전체 화면</button>
+        </div>
       </div>
 
       {/* key가 바뀌면 새 요소로 취급되어 장이 바뀔 때마다 애니메이션이 다시 실행된다 */}
